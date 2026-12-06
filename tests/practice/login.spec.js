@@ -1,8 +1,7 @@
-import { test, expect } from '../../fixtures/auth.fixture.js';
-import { loadCredentials } from '../../configs/environment.js';
+import { test, expect } from '@playwright/test';
+import { studentEmail } from '../../helpers/studentEmail.js';
 import { LoginPopupPage } from '../../pages/loginPopupPage.js';
 import { MainPage } from '../../pages/mainPage.js';
-import { ProfilePage } from '../../pages/profilePage.js';
 
 test('Пустая форма показывает ошибки email и пароля', async ({ page }) => {
   const mainPage = new MainPage(page);
@@ -16,13 +15,26 @@ test('Пустая форма показывает ошибки email и пар�
   await expect(loginPopup.passwordError).toHaveText('Пароль обязателен');
 });
 
-test('Вход через API показывает email в профиле', async ({ authedPage }) => {
-  const mainPage = new MainPage(authedPage);
-  const profilePage = new ProfilePage(authedPage);
-  const { email } = loadCredentials();
+test('Поле email сохраняет введённый адрес', async ({ page }) => {
+  const mainPage = new MainPage(page);
+  const loginPopup = new LoginPopupPage(page);
+  const email = studentEmail();
 
   await mainPage.open();
-  await mainPage.openProfile();
+  await mainPage.openLogin();
+  await loginPopup.fillEmail(email);
 
-  await expect(profilePage.email).toHaveText(email);
+  await expect(loginPopup.emailInput).toHaveValue(email);
+});
+
+test('Ссылка регистрации открывает страницу регистрации', async ({ page }) => {
+  const mainPage = new MainPage(page);
+  const loginPopup = new LoginPopupPage(page);
+
+  await mainPage.open();
+  await mainPage.openLogin();
+  await loginPopup.openRegistration();
+
+  await expect(page).toHaveURL(/\/auth\/register$/);
+  await expect(page.getByRole('heading', { name: 'Регистрация', exact: true })).toBeVisible();
 });

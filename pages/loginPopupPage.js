@@ -4,6 +4,7 @@ export class LoginPopupPage extends BasePage {
   constructor(page) {
     super(page);
     this.popup = page.locator('[data-marker="login-form"]');
+    this.emailInput = this.popup.locator('[data-marker="email-input"]');
     this.submitButton = this.popup.locator('[data-marker="login-submit-button"]');
     this.emailError = this.popup.locator('[data-marker="email-error"]');
     this.passwordError = this.popup.locator('[data-marker="password-error"]');
@@ -12,6 +13,10 @@ export class LoginPopupPage extends BasePage {
 
   async submit() {
     await this.submitButton.click();
+  }
+
+  async fillEmail(email) {
+    await this.emailInput.fill(email);
   }
 
   async openRegistration() {
