@@ -35,7 +35,18 @@ test('C1: публикация видна в моих объявлениях, п
   await expect(myAdvertisements.cardTitle(created.id)).toHaveText(data.title);
 
   await catalog.open();
-  await catalog.search(data.title);
+  const [searchResponse] = await Promise.all([
+    page.waitForResponse(response => {
+      const url = new URL(response.url());
+      return response.request().method() === 'GET'
+        && url.origin === new URL(baseURL).origin
+        && url.pathname === '/api/v1/advertisements'
+        && url.searchParams.get('search') === data.title;
+    }),
+    catalog.search(data.title),
+  ]);
+  expect(searchResponse.status()).toBe(200);
+  await expect(catalog.cards).toHaveCount(1);
   const card = catalog.card(created.id);
   await expect(card.title).toHaveText(data.title);
   await card.open();
@@ -56,8 +67,11 @@ test('C2: пустая форма показывает три обязатель
   await form.open();
   await form.submit();
 
+  await expect(form.titleError).toBeVisible();
   await expect(form.titleError).toHaveText('Введите название объявления');
+  await expect(form.descriptionError).toBeVisible();
   await expect(form.descriptionError).toHaveText('Добавьте описание');
+  await expect(form.photoError).toBeVisible();
   await expect(form.photoError).toHaveText('Загрузите хотя бы одну фотографию');
   await expect(form.form).toBeVisible();
   await expect(page).toHaveURL(/\/advertisements\/create$/);
@@ -74,6 +88,7 @@ test('C4: цена 1 000 001 ₽ отклоняется без отправки 
   await form.fill(data);
   await form.submit();
 
+  await expect(form.priceError).toBeVisible();
   await expect(form.priceError).toHaveText('Цена не должна превышать 1 000 000 ₽');
   await expect(form.form).toBeVisible();
   await expect(page).toHaveURL(/\/advertisements\/create$/);
@@ -97,6 +112,7 @@ test('C5: количество 101 отклоняется без отправк�
   await form.fill(data);
   await form.submit();
 
+  await expect(form.quantityError).toBeVisible();
   await expect(form.quantityError).toHaveText('Количество не должно превышать 100');
   await expect(form.form).toBeVisible();
   await expect(page).toHaveURL(/\/advertisements\/create$/);

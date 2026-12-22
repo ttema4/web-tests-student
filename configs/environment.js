@@ -12,7 +12,7 @@ export function loadCredentials() {
   const password = process.env.E2E_USER_PASSWORD;
 
   if (!email || !password) {
-    throw new Error('Для теста профиля задайте E2E_USER_EMAIL и E2E_USER_PASSWORD в .env');
+    throw new Error('Задайте E2E_USER_EMAIL и E2E_USER_PASSWORD в .env');
   }
 
   return { email, password };
